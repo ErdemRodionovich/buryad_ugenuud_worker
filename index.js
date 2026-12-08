@@ -23,6 +23,7 @@ const createLanguageModule = require('./lib/language')
 const createLanguageAdminModule = require('./lib/language-admin')
 const createPollsModule = require('./lib/polls')
 const createTranslationsModule = require('./lib/translations')
+const createNotificationsModule = require('./lib/notifications')
 
 console.log('worker: after requires')
 function parseArgs(argsArray) {
@@ -208,6 +209,7 @@ Object.assign(runtime, createLanguageModule(runtime))
 Object.assign(runtime, createLanguageAdminModule(runtime))
 Object.assign(runtime, createPollsModule(runtime))
 Object.assign(runtime, createTranslationsModule(runtime))
+Object.assign(runtime, createNotificationsModule(runtime))
 const {
   enqueueLanguage,
   sendError,
@@ -220,7 +222,8 @@ const {
   handlePoll,
   handleComment,
   handleTranslation,
-  handleSearch
+  handleSearch,
+  handleNotifications
 } = runtime
 
 console.log('worker: after consts')
@@ -317,6 +320,8 @@ pipe.on('data', async (data) => {
       await handleTranslation(msg.data)
     } else if (msg.type === 'search') {
       await handleSearch(msg.data)
+    } else if (msg.type === 'notifications') {
+      await handleNotifications(msg.data)
     }
   } catch (err) {
     console.log(err.message)
